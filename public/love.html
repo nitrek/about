@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messages for Ashmita</title>
+<meta name="claude:search" content="A private collection of love notes and good morning and good night messages, with filters by mood, search, favorites, copy buttons and a random note picker. Styled like a keepsake letter box with marigold and rose accents.">
+<style>
+:root{--bg:#fbf1ef;--card:#fffaf8;--ink:#2b1631;--muted:#7a6577;--rose:#b82a58;--gold:#e39a00;--line:#ecd7d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1020;--card:#2a1930;--ink:#f6e8ee;--muted:#b79fb3;--rose:#ff7aa2;--gold:#ffc24a;--line:#44294a}}
+:root[data-theme="dark"]{--bg:#1c1020;--card:#2a1930;--ink:#f6e8ee;--muted:#b79fb3;--rose:#ff7aa2;--gold:#ffc24a;--line:#44294a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font:italic 600 clamp(2rem,8vw,3rem)/1.05 Georgia,"Times New Roman",serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pull{width:100%;background:var(--ink);color:var(--bg);border:0;padding:16px;border-radius:999px;font-weight:600;font-size:1.05rem}
+#pick{margin:18px 0 8px}
+#pick .note{border-width:2px}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px}
+.chip{flex:none;border:1px solid var(--line);background:transparent;padding:7px 14px;border-radius:999px;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:6px}
+.count{color:var(--muted);font-size:.9rem;margin:4px 0 14px}
+.note{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:6px;padding:16px 16px 12px;margin:0 0 14px}
+.note[data-c="Good night"]{border-left-color:#6b5bd2}
+.note[data-c="Missing you"]{border-left-color:var(--rose)}
+.note[data-c="Through the hard days"]{border-left-color:#2f8f83}
+.note[data-c="Milestones"]{border-left-color:#d9622b}
+.note[data-c="Playful"]{border-left-color:#8bb31f}
+.note h2{font:600 1.05rem Georgia,serif;margin:0 0 2px}
+.cat{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.body{white-space:pre-wrap;font:1.02rem/1.65 Georgia,"Times New Roman",serif;margin:0}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button{border:1px solid var(--line);background:transparent;padding:6px 12px;border-radius:8px;font-size:.9rem}
+.acts .fav[aria-pressed="true"]{color:var(--rose);border-color:var(--rose)}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+footer{color:var(--muted);text-align:center;margin-top:30px;font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){#pick .note{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<main>
+<h1>For Ashmita</h1>
+<p class="sub">Notes written along the way. Tap any message to copy it, or pull one at random.</p>
+<button class="pull" id="pull">Pull a note</button>
+<div id="pick" aria-live="polite"></div>
+<div class="bar" id="chips" role="group" aria-label="Filter by mood"></div>
+<input type="search" id="q" placeholder="Search messages" aria-label="Search messages">
+<p class="count" id="count"></p>
+<div id="list"></div>
+<footer>#NitAshKiShaadi 💍</footer>
+</main>
+<script>
+const M=[
+{c:"Good morning",t:"Simple and sweet",b:`Good morning beautiful ☀️\n\nI love you a little more than yesterday, like every day. Hope today is a lovely one.\n\nLove you. ❤️`},
+{c:"Good morning",t:"Love keeps growing",b:`Good morning my love ☀️\n\nFunny thing about loving you: the more time passes, the more it grows. I thought I knew how much I loved you, and then yesterday happened and I loved you more.\n\nAnd with that love comes the missing, a little deeper every day. I’m always looking for that window where our days line up and I get to have you, even for a little while.\n\nAlways finding my way back to you. 💍`},
+{c:"Good morning",t:"Meant to be",b:`Good morning beautiful ☀️\n\nI never believed in destiny or soulmates. Never. But then there’s you, and you make me question everything I thought I knew. You just feel like one. My one.\n\nPromise me you’ll never give up on us. Even when it’s difficult, if you can see one small ray of hope, hold onto it. I’ll always do the same.\n\nI feel so lucky you exist in my life. ❤️`},
+{c:"Good morning",t:"Boring days together",b:`Good morning beautiful ☀️\n\nI’m not just excited for the adventures. I’m excited for the boring days too. No plans, no activity every second, just us, making tea and existing in the same space.\n\nThat’s the kind of love I want, not just the highlight reel but the ordinary in-between moments.\n\nLove you so much. ❤️`},
+{c:"Good morning",t:"Ashmita, letter by letter",b:`Good morning beautiful ☀️\n\nA for Affectionate: you say “I love you” like you mean it, every single time.\nS for Sweet: in small gestures, not grand ones.\nH for Heartfelt, and yes, a little Hot too 😉: the saree, the worrying, the caring out loud.\nM for Mindful: always checking I’ve eaten, slept, reached home safe.\nI for Iconic goodnight ritual: never signing off without your 🧿.\nT for Tender: even your teasing comes from warmth.\nA for Authentic: no games, no twisted words, always just you.\n\nEvery letter of you, I love completely. ❤️`},
+{c:"Good morning",t:"Supportive, always",b:`Good morning beautiful ☀️\n\nWhatever big change comes your way, I’ll be standing right there. New chapters, new challenges, new versions of yourself you haven’t met yet. I’m not scared of any of it as long as we face it together.\n\nJust please talk to me, without filters. The only thing that will ever really cause issues between us is not talking.\n\nYou have my full support. Always. ❤️`},
+{c:"Good night",t:"Dream I don’t want to wake from",b:`Good night my love 🌙\n\nEven on the days we fight, I still wish I could be right next to you. If anything, I feel closer to you every day.\n\nIf this is a dream, I don’t want to wake up. I’m keeping my spinning top handy, though honestly I’d rather not check if it ever falls. 😄 Inception had its dream within a dream, but I only need the one where I’m marrying you.\n\nI love you so much. ❤️`},
+{c:"Good night",t:"Made by destiny",b:`Good night baby 🌙\n\nI feel closer to you every single day. I strongly believe we’re a match made by destiny. It might sound cringe, but what we have just feels real.\n\nBefore I met you I was worried: how could I marry someone when I didn’t even know what to look for? With you it all feels effortless. I can’t fully explain it, and maybe I don’t need to.\n\nSleep well, my love. 💍`},
+{c:"Good night",t:"Engaged, still surreal",b:`Good night my fiancée 🌙\n\nIt still feels surreal that we’re engaged. I keep replaying the day in my head, half waiting to wake up.\n\nI miss you more tonight than before, and the love has grown too, bigger and calmer now that it’s official.\n\nI can’t wait for the day I don’t have to say good night from far away. ❤️`},
+{c:"Good night",t:"Calm and happy",b:`Good night beautiful 🌙\n\nSomehow I’m just happy today, and my nerves are calm for once. Maybe it’s the calm before the storm, or maybe it’s because you looked so beautiful today. I’m going with the second one. 😊\n\nI can’t wait to come home tired like tonight and just hold you while we fall asleep.\n\nI love you so much. ❤️`},
+{c:"Missing you",t:"Teleporting machine",b:`Good morning beautiful ☀️\n\nMiss you. Love you. Thought about you a thousand times already and it’s barely morning.\n\nUpdate on the teleporting machine: still in progress. Staying on the other side of the world starts to feel genuinely unreasonable when you’re this in love.\n\nI’ve decided the distance is no longer acceptable. I better speed up the work.\n\nSpeak very soon my love. ❤️`},
+{c:"Missing you",t:"Close my eyes",b:`Good morning beautiful ☀️\n\nSome mornings I wish I could just close my eyes and when I open them, you’d be right there. No distance, no waiting, just us.\n\nUntil then, I hold onto this: very soon we’ll be making our own beautiful memories together, the kind that are just ours.\n\nMiss you. Love you. Always. ❤️`},
+{c:"Missing you",t:"After our week together",b:`Good morning beautiful ☀️\n\nWoke up and reached for you before I remembered. That’s the cruel part of having had you right here. The space feels emptier than before.\n\nBut I’d choose that feeling every time over not having had that week at all. Every moment with you makes me more certain: this is it. You are it.\n\nMiss you already. Love you always. 💍`},
+{c:"Through the hard days",t:"I love you more than my fear",b:`Good morning beautiful ☀️\n\nI know loving me isn’t always easy. I act up sometimes, fight when I should just breathe. I’m sorry for that.\n\nI think it comes from fear. I haven’t had something this good before, and the thought of losing it makes me defensive and scared. That’s not an excuse, but it’s the truth.\n\nThank you for bearing with me and still choosing me. I’m working on it, because you deserve the best of me.\n\nI love you more than my fear. ❤️`},
+{c:"Through the hard days",t:"Same side",b:`Good morning beautiful ☀️\n\nIt’s okay to be nervous about the future, the changes, all of it. You don’t have to pretend to be fine.\n\nI will never let you feel alone in any of it. Even when we fight, even on the hardest days, I’ll still be holding your hand. We can argue and still be on the same side.\n\nYou’re not carrying any of this by yourself. ❤️`},
+{c:"Through the hard days",t:"Stress before the big day",b:`Good morning beautiful ☀️\n\nI think a lot of what’s happened between us lately is stress building up: the planning, the nerves, so many things at once. Small things turn into tension, and tension into fights.\n\nI don’t think it means anything is wrong with us. We’re two people doing something huge, and we’re both a little scared and tired.\n\nWhen the stress builds, let’s say “I’m overwhelmed” instead of snapping. The planning will get done. What matters is us. 💍`},
+{c:"Milestones",t:"Welcome to India",b:`Welcome to India, my love. 🇮🇳\n\nAfter all the time zones and goodnight texts instead of goodnight kisses, we’re finally in the same country.\n\nThe next few weeks will feel like a lot. Take all the time you need to adjust. If anxiety shows up, that’s okay. It doesn’t mean you made the wrong choice, it means you’re doing something big. Tell me when it hits.\n\nNo more counting days. From here, we just get to live. ❤️`},
+{c:"Milestones",t:"Happy Diwali",b:`Happy Diwali, my love 🪔\n\nI hope today fills your home and heart with light. This is the last Diwali we’ll spend apart. Next year we light our own diyas, side by side.\n\nI also wish I could change a few things. I don’t like fighting, and I really don’t like when we’re not talking. I can’t enjoy a day like this fully when things feel unsettled. I’d rather spend today talking to you than be right about anything.\n\nMay this year bring us happiness and a little more understanding. I love you. ❤️`},
+{c:"Milestones",t:"Seven days to go",b:`Good morning beautiful ☀️\n\n7 days to go. Do you remember when I said we’d be together in the blink of an eye? It’s been 303 days since we first talked, and it really did go by so fast.\n\nYou don’t have to match my excitement. Just be you, and let me carry the happy part until you’re ready to feel it too.\n\nI love you. 7 more days. 💍`},
+{c:"Milestones",t:"Forty days",b:`Good morning my fiancée ☀️\n\n40 days to go. I keep saying the number out loud just to hear how close it sounds.\n\nThere will be busy days before the wedding, but I want us to enjoy these last 40 days as much as we can. Soon we won’t be counting anymore.\n\nI love you. 40 more days. ❤️\n\n#NitAshKiShaadi`},
+{c:"Playful",t:"A medical condition",b:`Good morning beautiful ☀️\n\nFun fact: scientists have confirmed that missing someone this much should be classified as a medical condition. I have an extreme case of you.\n\nSymptoms include thinking about you constantly, smiling at my phone for no reason, and an unexplainable urge to book flights.\n\nNo known cure except the obvious one. 😂❤️`},
+{c:"Playful",t:"Snaps, please",b:`Good evening beautiful 🌆\n\nI miss seeing your snaps today 🥺 I love a peek into your day, the food, the outfits, even the random chaos. It makes me feel like I’m right there.\n\nSend me one when you get a minute? Even a blurry one works.\n\nLove you. ❤️`}
+];
+const cats=["All","Saved",...new Set(M.map(m=>m.c))];
+let cat="All",q="",favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem("favs")||"[]"))}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("favs",JSON.stringify([...favs]))}catch(e){}}
+function card(m,i){
+const n=document.createElement("article");n.className="note";n.dataset.c=m.c;
+const h=document.createElement("h2");h.textContent=m.t;
+const c=document.createElement("p");c.className="cat";c.textContent=m.c;
+const b=document.createElement("p");b.className="body";b.textContent=m.b;
+const a=document.createElement("div");a.className="acts";
+const cp=document.createElement("button");cp.textContent="Copy";
+cp.onclick=async()=>{
+try{await navigator.clipboard.writeText(m.b)}catch(e){
+const t=document.createElement("textarea");t.value=m.b;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
+cp.textContent="Copied";setTimeout(()=>cp.textContent="Copy",1400)};
+const f=document.createElement("button");f.className="fav";
+const sync=()=>{const on=favs.has(i);f.setAttribute("aria-pressed",on);f.textContent=on?"♥ Saved":"♡ Save"};
+f.onclick=()=>{favs.has(i)?favs.delete(i):favs.add(i);save();sync();if(cat==="Saved")render()};
+sync();a.append(cp,f);n.append(h,c,b,a);return n}
+function render(){
+const L=$("list");L.textContent="";
+const hits=M.map((m,i)=>[m,i]).filter(([m,i])=>
+(cat==="All"||(cat==="Saved"?favs.has(i):m.c===cat))&&
+(!q||(m.t+" "+m.b).toLowerCase().includes(q)));
+hits.forEach(([m,i])=>L.append(card(m,i)));
+$("count").textContent=hits.length+(hits.length===1?" message":" messages");
+if(!hits.length){const e=document.createElement("p");e.className="empty";
+e.textContent=cat==="Saved"?"Nothing saved yet. Tap Save on a message to keep it here.":"No messages match that search. Try a different word.";L.append(e)}}
+cats.forEach(k=>{const b=document.createElement("button");b.className="chip";b.textContent=k;
+b.setAttribute("aria-pressed",k===cat);
+b.onclick=()=>{cat=k;[...$("chips").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("chips").append(b)});
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+let last=-1;
+$("pull").onclick=()=>{let i;do{i=Math.floor(Math.random()*M.length)}while(i===last&&M.length>1);last=i;
+const P=$("pick");P.textContent="";P.append(card(M[i],i))};
+render();
+</script>
+</body>
+</html>
